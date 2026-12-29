@@ -4,6 +4,10 @@ A small Flask portfolio with home, projects, bio, and contact pages. Open any
 page in a browser for HTML or use `curl` for ANSI-styled plain text. Both use the
 same profile.
 
+The browser keeps navigation on one page without losing direct links or
+Back/Forward support. Home includes a copyable `curl` command and rotates
+through local, two-part jokes without calling an external service.
+
 ## Run locally
 
 With Python 3.14 or 3.15:

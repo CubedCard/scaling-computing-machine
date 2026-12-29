@@ -1,6 +1,9 @@
+from random import choice
 from shlex import quote
 
 from flask import make_response, redirect, render_template, request, url_for
+
+from routes.jokes import JOKES
 
 
 PAGES = {"index": "Home", "projects": "Projects", "whoami": "Whoami", "contact": "Contact"}
@@ -10,7 +13,6 @@ DIM = "\033[2m"
 CYAN = "\033[36m"
 GREEN = "\033[32m"
 MAGENTA = "\033[35m"
-JOKE = ("Why do programmers prefer dark mode?", "Because light attracts bugs.")
 
 
 def wants_html(req):
@@ -29,6 +31,7 @@ def terminal_page(page, profile):
     title = profile["name"] if page == "index" else PAGES[page]
     lines = [f"{BOLD}{CYAN}{title}{RESET}", f"{DIM}{'─' * 64}{RESET}"]
     if page == "index":
+        setup, punchline = choice(JOKES)
         lines += [
             "Welcome.",
             "",
@@ -39,8 +42,8 @@ def terminal_page(page, profile):
             f"{DIM}Try:{RESET}",
             *(f"  {curl_command(profile, url_for(other))}" for other in PAGES if other != page),
             "",
-            f"{MAGENTA}{JOKE[0]}{RESET}",
-            JOKE[1],
+            f"{MAGENTA}{setup}{RESET}",
+            punchline,
         ]
     elif page == "projects":
         for project in profile["projects"]:
@@ -73,7 +76,8 @@ def register_routes(app, profile):
             pages=PAGES,
             profile=profile,
             curl=curl_command(profile, url_for("index")),
-            joke=JOKE,
+            jokes=JOKES,
+            joke=choice(JOKES),
         )
 
     for page in PAGES:

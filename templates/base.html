@@ -6,16 +6,21 @@
     <title>{{ title }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='terminal.svg') }}" />
+    <script src="{{ url_for('static', filename='site.js') }}" defer></script>
   </head>
   <body>
     <main>
-      <nav>
+      <nav aria-label="Main navigation" id="page-navigation">
         {% for endpoint, label in pages.items() %}
-        <a href="{{ url_for(endpoint) }}">{{ label }}</a>
+        <a href="{{ url_for(endpoint) }}" data-page="{{ endpoint }}"{% if endpoint == page %} aria-current="page"{% endif %}>{{ label }}</a>
         {% endfor %}
       </nav>
-      <h1>{{ title }}</h1>
-      {% include 'pages/' ~ page ~ '.html' %}
+      {% for endpoint, label in pages.items() %}
+      <section id="page-{{ endpoint }}"{% if endpoint != page %} hidden{% endif %}>
+        <h1 tabindex="-1">{{ profile.name if endpoint == 'index' else label }}</h1>
+        {% include 'pages/' ~ endpoint ~ '.html' %}
+      </section>
+      {% endfor %}
       <footer>curl-friendly - minimal - intentional</footer>
     </main>
   </body>

@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from app import create_app
+from routes.jokes import JOKES
 
 
 BROWSER = {"User-Agent": "Browser", "Accept": "text/html"}
@@ -66,3 +67,23 @@ class PagesTest(unittest.TestCase):
         self.assertEqual((browser.status_code, browser.location), (302, "/"))
         self.assertEqual(terminal.mimetype, "text/plain")
         self.assertIn("Example <Owner>", terminal.text)
+
+    def test_direct_browser_route_selects_exactly_one_panel_and_link(self):
+        html = self.client.get("/whoami", headers=BROWSER).text
+        self.assertIn("<title>Whoami</title>", html)
+        self.assertIn('data-page="whoami" aria-current="page"', html)
+        self.assertEqual(html.count('aria-current="page"'), 1)
+        self.assertIn('<section id="page-whoami">', html)
+        for other in ("index", "projects", "contact"):
+            self.assertIn(f'<section id="page-{other}" hidden>', html)
+
+    def test_home_joke_setup_and_punchline_are_from_the_same_entry(self):
+        setup, punchline = JOKES[-1]
+        with patch("routes.pages.choice", return_value=(setup, punchline)):
+            html = self.client.get("/", headers=BROWSER).text
+            terminal = self.client.get("/", headers=CURL).text
+        self.assertIn(f'id="joke-setup">{setup}</strong>', html)
+        self.assertIn(f'id="joke-punchline">{punchline}</p>', html)
+        lines = terminal.splitlines()
+        answer = lines.index(punchline)
+        self.assertIn(setup, lines[answer - 1])
