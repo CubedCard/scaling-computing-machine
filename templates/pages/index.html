@@ -1,9 +1,12 @@
 <div class="card">
-  <p><strong>{{ joke[0] }}</strong></p>
-  <p>{{ joke[1] }}</p>
+  <p><strong id="joke-setup">{{ joke[0] }}</strong></p>
+  <p id="joke-punchline">{{ joke[1] }}</p>
+  <script type="application/json" id="jokes">{{ jokes | tojson }}</script>
 </div>
 
 <div class="card">
   <p>This site adapts to how you access it.</p>
-  <pre><code>{{ curl }}</code></pre>
+  <pre><code id="curl-command">{{ curl }}</code></pre>
+  <button type="button" id="copy-command" hidden>Copy command</button>
+  <span id="copy-status" role="status"></span>
 </div>

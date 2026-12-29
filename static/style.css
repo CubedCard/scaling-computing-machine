@@ -2,8 +2,7 @@
   --bg: #0e1116;
   --fg: #e6edf3;
   --muted: #9da7b3;
-  --accent: #58a6ff;
-  --accent-soft: #1f6feb;
+  --accent: #03ad25;
   --card: #161b22;
 }
 
@@ -35,8 +34,16 @@ nav a {
   margin-right: 1.25rem;
 }
 
-nav a:hover {
+nav a:hover,
+nav a:focus-visible,
+nav a[aria-current="page"] {
   color: var(--accent);
+}
+
+nav a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .card {
@@ -54,6 +61,28 @@ pre {
   border-radius: 6px;
 }
 
+#copy-command {
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  padding: 0.25em 0.65em;
+  cursor: pointer;
+}
+
+#copy-command:hover,
+#copy-command:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+#copy-status {
+  margin-inline-start: 0.5em;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 pre {
   padding: 1rem;
   overflow-x: auto;
@@ -66,5 +95,5 @@ footer {
 }
 
 a {
-    color: #03ad25;
+  color: var(--accent);
 }
