@@ -31,9 +31,9 @@ cp profile.example.json instance/profile.json
 
 Edit the name, bio, project links and descriptions, and contact links. Set
 `site_url` to the public origin (for example, `https://portfolio.example.com`,
-without a path). Only publish information you're comfortable showing to
-visitors. The app falls back to `profile.example.json` if you don't configure
-a profile.
+without a path). All profile data is public, even when loaded from Secret
+Manager. Do not include passwords, tokens, or private URL parameters. The app
+falls back to `profile.example.json` if you don't configure a profile locally.
 
 The local profile is ignored by Git and excluded from the Docker build context.
 Set `PROFILE_JSON` to the full JSON document to override the local file at

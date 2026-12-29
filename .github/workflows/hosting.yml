@@ -12,8 +12,17 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      PROFILE_SECRET_VERSION: ${{ vars.PROFILE_SECRET_VERSION }}
 
     steps:
+      - name: Validate profile configuration
+        run: |
+          if [[ ! "$PROFILE_SECRET_VERSION" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Set PROFILE_SECRET_VERSION to a numeric version of the portfolio-profile secret before deploying."
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
 
       - name: Authenticate to Google Cloud
@@ -26,14 +35,7 @@ jobs:
         uses: google-github-actions/setup-gcloud@v3
 
       - name: Build and deploy to Cloud Run
-        env:
-          PROFILE_SECRET_VERSION: ${{ vars.PROFILE_SECRET_VERSION }}
         run: |
-          if [[ ! "$PROFILE_SECRET_VERSION" =~ ^[1-9][0-9]*$ ]]; then
-            echo "::error::Set PROFILE_SECRET_VERSION to a numeric version of the portfolio-profile secret before deploying."
-            exit 1
-          fi
-
           gcloud run deploy jipderksen-site \
           --source . \
           --region europe-west1 \

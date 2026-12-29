@@ -17,6 +17,7 @@ env/
 instance/
 .env
 .flaskenv
+gha-creds-*.json
 
 # OS
 .DS_Store
