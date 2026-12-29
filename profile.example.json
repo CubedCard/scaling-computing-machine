@@ -1,0 +1,33 @@
+{
+  "name": "Your Name",
+  "site_url": "http://localhost:8080",
+  "bio": {
+    "headline": "Software engineer with a backend focus.",
+    "paragraphs": [
+      "I like building tools that are easy to understand, inspect, and run.",
+      "I enjoy working on the command line and learning how systems behave under load."
+    ],
+    "interests": ["Backend development", "Unix tooling", "Distributed systems"]
+  },
+  "projects": [
+    {
+      "name": "Git",
+      "url": "https://git-scm.com/",
+      "description": "A distributed version control system for tracking and sharing changes."
+    },
+    {
+      "name": "Flask",
+      "url": "https://flask.palletsprojects.com/",
+      "description": "The lightweight Python web framework behind this site."
+    },
+    {
+      "name": "Advent of Code",
+      "url": "https://adventofcode.com/",
+      "description": "Small programming puzzles to practice problem solving."
+    }
+  ],
+  "contacts": [
+    {"label": "Email", "url": "mailto:hello@example.com"},
+    {"label": "GitHub", "url": "https://github.com/"}
+  ]
+}

@@ -1,0 +1,13 @@
+<div class="card">
+  <h2>{{ profile.name }}</h2>
+  <p><strong>{{ profile.bio.headline }}</strong></p>
+  {% for paragraph in profile.bio.paragraphs %}
+  <p>{{ paragraph }}</p>
+  {% endfor %}
+  <h3>Interests</h3>
+  <ul>
+    {% for interest in profile.bio.interests %}
+    <li>{{ interest }}</li>
+    {% endfor %}
+  </ul>
+</div>

@@ -1,0 +1,10 @@
+<div class="card">
+  <ul>
+    {% for project in profile.projects %}
+    <li>
+      <a href="{{ project.url }}">{{ project.name }}</a>
+      <p>{{ project.description }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
