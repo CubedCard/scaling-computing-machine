@@ -5,4 +5,5 @@ env
 instance
 .env
 .flaskenv
+gha-creds-*.json
 **/__pycache__

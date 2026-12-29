@@ -2,10 +2,11 @@ import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import traceback
 import unittest
 from unittest.mock import patch
 
-from profile_data import load_profile
+from profile_data import ProfileConfigurationError, load_profile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,3 +37,40 @@ class ProfileTest(unittest.TestCase):
         ):
             with self.assertRaisesRegex(RuntimeError, "PROFILE_JSON is required"):
                 load_profile(ROOT, instance)
+
+    def test_invalid_profile_urls_do_not_leak_in_startup_tracebacks(self):
+        cases = (
+            (
+                "site_url",
+                "https://example.com/path",
+                "site_url must be the site's origin, without a path, query or fragment",
+            ),
+            (
+                "projects",
+                "https://demo:placeholder@example.com/",
+                "projects[].url must not contain URL credentials",
+            ),
+            (
+                "contacts",
+                "https://demo:placeholder@[not-an-ip]/",
+                "contacts[].url is not a valid URL",
+            ),
+        )
+        with TemporaryDirectory() as instance, patch.dict(os.environ, clear=True):
+            for field, url, message in cases:
+                with self.subTest(field=field):
+                    profile = load_profile(ROOT, instance)
+                    if field == "site_url":
+                        profile[field] = url
+                    else:
+                        profile[field][0]["url"] = url
+                    with patch.dict(os.environ, PROFILE_JSON=json.dumps(profile)):
+                        try:
+                            load_profile(ROOT, instance)
+                        except ProfileConfigurationError as error:
+                            self.assertEqual(str(error), message)
+                            output = traceback.format_exc()
+                            self.assertNotIn(url, output)
+                            self.assertNotIn("placeholder", output)
+                        else:
+                            self.fail("Expected invalid profile to prevent startup")
