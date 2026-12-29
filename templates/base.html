@@ -2,19 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{ title }}</title>
-    <link rel="stylesheet" href="/static/style.css" />
-    <link rel="icon" type="image/png" href="/static/jd2.png" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='terminal.svg') }}" />
   </head>
   <body>
     <main>
       <nav>
-        <a href="/">Home</a>
-        <a href="/projects">Projects</a>
-        <a href="/whoami">Whoami</a>
-        <a href="/contact">Contact</a>
+        {% for endpoint, label in pages.items() %}
+        <a href="{{ url_for(endpoint) }}">{{ label }}</a>
+        {% endfor %}
       </nav>
-      {{ body|safe }}
+      <h1>{{ title }}</h1>
+      {% include 'pages/' ~ page ~ '.html' %}
       <footer>curl-friendly - minimal - intentional</footer>
     </main>
   </body>

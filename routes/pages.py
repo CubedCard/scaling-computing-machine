@@ -1,198 +1,91 @@
-from flask import Response, request, render_template_string
+from shlex import quote
+
+from flask import make_response, redirect, render_template, request, url_for
 
 
-# ---------------- detection ----------------
-def wants_html(req):
-    ua = req.headers.get("User-Agent", "").lower()
-    accept = req.headers.get("Accept", "")
-    if "text/html" in accept and "curl" not in ua:
-        return True
-    if "curl" in ua or "wget" in ua or ua == "":
-        return False
-    return True
-
-
-# ---------------- terminal styling ----------------
+PAGES = {"index": "Home", "projects": "Projects", "whoami": "Whoami", "contact": "Contact"}
 RESET = "\033[0m"
 BOLD = "\033[1m"
 DIM = "\033[2m"
 CYAN = "\033[36m"
 GREEN = "\033[32m"
 MAGENTA = "\033[35m"
+JOKE = ("Why do programmers prefer dark mode?", "Because light attracts bugs.")
 
 
-def hr():
-    return f"{DIM}{'─' * 64}{RESET}"
+def wants_html(req):
+    ua = req.headers.get("User-Agent", "").lower()
+    accept = req.headers.get("Accept", "")
+    if "text/html" in accept and "curl" not in ua:
+        return True
+    return bool(ua) and "curl" not in ua and "wget" not in ua
 
 
-def header(title):
-    return f"{BOLD}{CYAN}{title}{RESET}\n{hr()}"
+def curl_command(profile, path):
+    return f"curl {quote(profile['site_url'] + path)}"
 
 
-def section(title, body):
-    return f"{header(title)}\n{body.strip()}\n"
+def terminal_page(page, profile):
+    title = profile["name"] if page == "index" else PAGES[page]
+    lines = [f"{BOLD}{CYAN}{title}{RESET}", f"{DIM}{'─' * 64}{RESET}"]
+    if page == "index":
+        lines += [
+            "Welcome.",
+            "",
+            "This site adapts to how you arrive.",
+            f"{GREEN}Browser{RESET} → HTML",
+            f"{GREEN}curl{RESET}    → terminal-native output",
+            "",
+            f"{DIM}Try:{RESET}",
+            *(f"  {curl_command(profile, url_for(other))}" for other in PAGES if other != page),
+            "",
+            f"{MAGENTA}{JOKE[0]}{RESET}",
+            JOKE[1],
+        ]
+    elif page == "projects":
+        for project in profile["projects"]:
+            lines += [
+                f"{GREEN}{project['name']}{RESET}",
+                f"  {project['description']}",
+                f"  {project['url']}",
+                "",
+            ]
+    elif page == "whoami":
+        bio = profile["bio"]
+        lines += [profile["name"], "", bio["headline"], ""]
+        for paragraph in bio["paragraphs"]:
+            lines += [paragraph, ""]
+        lines += [f"{GREEN}Interests{RESET}", *(f"  - {item}" for item in bio["interests"])]
+    elif page == "contact":
+        for contact in profile["contacts"]:
+            lines += [f"{GREEN}{contact['label']}{RESET}", f"  {contact['url']}", ""]
+    return make_response("\n".join(lines).rstrip() + "\n", {"Content-Type": "text/plain; charset=utf-8"})
 
 
-# ---------------- terminal pages ----------------
-def t_index():
-    body = f"""
-Welcome.
+def register_routes(app, profile):
+    def view(page):
+        if not wants_html(request):
+            return terminal_page(page, profile)
+        return render_template(
+            "base.html",
+            page=page,
+            title=profile["name"] if page == "index" else PAGES[page],
+            pages=PAGES,
+            profile=profile,
+            curl=curl_command(profile, url_for("index")),
+            joke=JOKE,
+        )
 
-This site adapts to how you arrive.
+    for page in PAGES:
+        path = "/" if page == "index" else f"/{page}"
+        app.add_url_rule(path, page, view, defaults={"page": page})
 
-{GREEN}Browser{RESET} → HTML
-{GREEN}curl{RESET}    → terminal-native output
+    @app.route("/<path:name>")
+    def fallback(name):
+        return redirect(url_for("index")) if wants_html(request) else terminal_page("index", profile)
 
-{DIM}Try:{RESET}
-  curl /projects
-  curl /whoami
-  curl /contact
-
-{MAGENTA}How did the programmer die in the shower?{RESET}
-He read the shampoo bottle:
-Lather. Rinse. Repeat.
-"""
-    return Response(section("Jip Derksen", body), mimetype="text/plain")
-
-
-def t_projects():
-    body = f"""
-{GREEN}GitHub{RESET}
-  https://github.com/CubedCard
-
-{GREEN}Things I tinker with{RESET}
-  - dotfiles
-  - distributed systems experiments
-  - Advent of Code
-"""
-    return Response(section("Projects", body), mimetype="text/plain")
-
-
-def t_whoami():
-    body = """
-Software engineer.
-
-Backend-leaning.
-Unix-friendly.
-Suspicious of unnecessary abstraction.
-
-I like systems that explain themselves.
-"""
-    return Response(section("Whoami", body), mimetype="text/plain")
-
-
-def t_contact():
-    body = f"""
-{GREEN}Email{RESET}
-  jipderksen@gmail.com
-
-{GREEN}GitHub{RESET}
-  https://github.com/CubedCard
-
-{GREEN}Instagram{RESET}
-  https://www.instagram.com/jipderksen
-
-{GREEN}Twitter{RESET}
-  https://twitter.com/jippurt
-"""
-    return Response(section("Contact", body), mimetype="text/plain")
-
-
-term_pages = {
-    "index": t_index,
-    "projects": t_projects,
-    "whoami": t_whoami,
-    "contact": t_contact,
-}
-
-
-# ---------------- HTML pages ----------------
-def h_index():
-    body = """
-<h1>Jip Derksen</h1>
-
-<div class="card">
-  <p><strong>How did the programmer die in the shower?</strong></p>
-  <p>He read the shampoo bottle instructions:<br>
-     Lather. Rinse. Repeat.</p>
-</div>
-
-<div class="card">
-  <p>This site adapts to how you access it.</p>
-  <pre><code>curl https://jipderksen.com</code></pre>
-</div>
-"""
-    return render_page("Jip Derksen", body)
-
-
-def h_projects():
-    body = """
-<h1>Projects</h1>
-
-<div class="card">
-  <p><a href="https://github.com/CubedCard">GitHub</a></p>
-  <ul>
-    <li>dotfiles</li>
-    <li>distributed systems experiments</li>
-    <li>Advent of Code</li>
-  </ul>
-</div>
-"""
-    return render_page("Projects", body)
-
-
-def h_whoami():
-    body = """
-<h1>Whoami</h1>
-
-<div class="card">
-  <p>Software engineer with a backend focus.</p>
-  <p>I enjoy systems that are explainable, inspectable,
-     and don’t fight the user.</p>
-</div>
-"""
-    return render_page("Whoami", body)
-
-
-def h_contact():
-    body = """
-<h1>Contact</h1>
-
-<div class="card">
-  <p><a href="mailto:jipderksen@gmail.com">jipderksen@gmail.com</a></p>
-  <p><a href="https://github.com/CubedCard">GitHub</a></p>
-  <p><a href="https://www.instagram.com/jipderksen/">Instagram</a></p>
-  <p><a href="https://twitter.com/jippurt">Twitter</a></p>
-</div>
-"""
-    return render_page("Contact", body)
-
-
-html_pages = {
-    "index": h_index,
-    "projects": h_projects,
-    "whoami": h_whoami,
-    "contact": h_contact,
-}
-
-
-# ---------------- shared HTML renderer ----------------
-def render_page(title, body):
-    with open("templates/base.html", "r") as f:
-        template = f.read()
-    return Response(
-        render_template_string(template, title=title, body=body), mimetype="text/html"
-    )
-
-
-# ---------------- register routes ----------------
-def register_routes(app):
-    for route in ["index", "projects", "whoami", "contact"]:
-        url = "/" if route == "index" else f"/{route}"
-
-        def view(route=route):
-            return (
-                term_pages[route]() if not wants_html(request) else html_pages[route]()
-            )
-
-        app.add_url_rule(url, route, view)
+    @app.after_request
+    def vary_by_client(response):
+        if request.endpoint in PAGES or request.endpoint == "fallback":
+            response.vary.update(("Accept", "User-Agent"))
+        return response

@@ -1,16 +1,17 @@
-from flask import Flask, request, redirect
-from routes.pages import register_routes, term_pages, wants_html
+from flask import Flask
 
-app = Flask(__name__)
+from profile_data import load_profile
+from routes.pages import register_routes
 
-# register all routes
-register_routes(app)
 
-@app.route('/<path:name>')
-def match_all(name=None):
-    if wants_html(request):
-        return redirect("/", code=302)
-    return term_pages["index"]()
+def create_app():
+    app = Flask(__name__)
+    register_routes(app, load_profile(app.root_path, app.instance_path))
+    return app
+
+
+app = create_app()
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080)

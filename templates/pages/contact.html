@@ -1,0 +1,7 @@
+<div class="card">
+  <ul>
+    {% for contact in profile.contacts %}
+    <li><a href="{{ contact.url }}">{{ contact.label }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
